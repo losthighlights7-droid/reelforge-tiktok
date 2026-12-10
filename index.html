@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ReelForge · TikTok sign-in</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;color:#1b2a22}a{color:#0f5132}</style>
+</head>
+<body>
+<h1>Back to ReelForge…</h1>
+<p id="msg">Sending the TikTok sign-in to ReelForge on your computer.</p>
+<script>
+// TikTok only accepts https redirect addresses. This page passes the sign-in answer (code + state)
+// straight on to ReelForge running on this computer; nothing is stored or sent anywhere else.
+const q = new URLSearchParams(location.search);
+const out = new URLSearchParams();
+for (const k of ["code", "state", "error", "error_description", "scopes"]) if (q.has(k)) out.set(k, q.get(k));
+const port = /^(\d{2,5})-/.exec(q.get("state") || "")?.[1] || "5000";  // ReelForge puts its port in the state
+const target = "http://127.0.0.1:" + port + "/tiktok/callback/?" + out.toString();
+if (q.has("code") || q.has("error")) {
+  history.replaceState(null, "", location.pathname);  // keep the code out of the browser history
+  location.replace(target);
+  setTimeout(() => {
+    document.getElementById("msg").innerHTML = 'If nothing happens, make sure ReelForge is running, then <a href="' + target + '">continue</a>.';
+  }, 3000);
+} else {
+  document.getElementById("msg").textContent = "This page is only used during the TikTok sign-in from ReelForge.";
+}
+</script>
+</body>
+</html>
